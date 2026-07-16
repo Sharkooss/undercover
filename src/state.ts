@@ -3,6 +3,7 @@ import {
   buildDeck,
   checkWinner,
   defaultDistribution,
+  randomComposition,
   speakingOrder,
   type Card,
   type Player,
@@ -49,7 +50,13 @@ const defaultSettings: Settings = {
   players: 4,
   ...defaultDistribution(4),
   categories: CATEGORIES.map((c) => c.id),
+  hiddenRoles: false,
 };
+
+/** Résout la composition concrète : tirée au sort si le mode mystère est actif. */
+function resolveComposition(s: Settings): Settings {
+  return s.hiddenRoles ? { ...s, ...randomComposition(s.players) } : s;
+}
 
 export function initialState(): State {
   return {
@@ -77,12 +84,13 @@ function normalize(s: string): string {
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "START": {
-      const wordPair = randomWordPair(action.settings.categories);
-      const deck = buildDeck(action.settings, wordPair);
+      const settings = resolveComposition(action.settings);
+      const wordPair = randomWordPair(settings.categories);
+      const deck = buildDeck(settings, wordPair);
       return {
         ...initialState(),
         phase: "deal",
-        settings: action.settings,
+        settings,
         wordPair,
         deck,
       };
@@ -174,13 +182,14 @@ export function reducer(state: State, action: Action): State {
     }
 
     case "REPLAY": {
-      // Rejoue avec les mêmes réglages, nouveaux mots et nouvelle donne.
-      const wordPair = randomWordPair(state.settings.categories);
-      const deck = buildDeck(state.settings, wordPair);
+      // Rejoue avec les mêmes réglages (composition re-tirée si mode mystère).
+      const settings = resolveComposition(state.settings);
+      const wordPair = randomWordPair(settings.categories);
+      const deck = buildDeck(settings, wordPair);
       return {
         ...initialState(),
         phase: "deal",
-        settings: state.settings,
+        settings,
         wordPair,
         deck,
       };

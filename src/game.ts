@@ -28,6 +28,8 @@ export interface Settings {
   mrwhite: number;
   /** Catégories de mots retenues pour la partie (vide = toutes). */
   categories: CategoryId[];
+  /** Mode mystère : la composition est tirée au sort et gardée secrète. */
+  hiddenRoles: boolean;
 }
 
 export type Winner = "civil" | "undercover" | "mrwhite" | null;
@@ -66,9 +68,31 @@ export function civilsCount(s: Settings): number {
   return s.players - s.undercover - s.mrwhite;
 }
 
+/**
+ * Tire au sort une composition équilibrée (mode rôles cachés).
+ * Reste proche de la répartition conseillée (±1 imposteur) et garde toujours
+ * les civils en majorité stricte au départ — donc jamais déséquilibré.
+ */
+export function randomComposition(total: number): { undercover: number; mrwhite: number } {
+  const { undercover: du, mrwhite: dw } = defaultDistribution(total);
+  const target = du + dw; // total d'imposteurs conseillé
+  const impostorsMax = Math.ceil(total / 2) - 1; // civils majorité stricte
+  const lo = Math.max(1, target - 1);
+  const hi = Math.max(lo, Math.min(impostorsMax, target + 1));
+  const impostors = lo + Math.floor(Math.random() * (hi - lo + 1));
+
+  const allowWhite = total >= 5;
+  const whiteMax = allowWhite ? Math.min(impostors - 1, total >= 9 ? 2 : 1) : 0;
+  const mrwhite = whiteMax > 0 ? Math.floor(Math.random() * (whiteMax + 1)) : 0;
+  const undercover = impostors - mrwhite;
+  return { undercover, mrwhite };
+}
+
 /** Contrôle la validité d'une configuration avant de lancer la partie. */
 export function validateSettings(s: Settings): string | null {
   if (s.players < 3) return "Il faut au moins 3 joueurs.";
+  // En mode rôles cachés, la composition est tirée au sort (toujours valide).
+  if (s.hiddenRoles) return null;
   if (s.undercover < 0 || s.mrwhite < 0) return "Valeurs invalides.";
   const civils = civilsCount(s);
   if (civils < 1) return "Il faut au moins 1 civil.";

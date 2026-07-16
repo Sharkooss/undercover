@@ -52,6 +52,15 @@ export function SetupScreen({ settings, onStart }: Props) {
       categories: allSelected ? [CATEGORIES[0].id] : CATEGORIES.map((c) => c.id),
     }));
 
+  const toggleHidden = () =>
+    setS((prev) => {
+      const hiddenRoles = !prev.hiddenRoles;
+      // En repassant en manuel, on restaure une répartition conseillée propre.
+      return hiddenRoles
+        ? { ...prev, hiddenRoles }
+        : { ...prev, hiddenRoles, ...defaultDistribution(prev.players) };
+    });
+
   const error = validateSettings(s);
   const civils = civilsCount(s);
 
@@ -77,28 +86,58 @@ export function SetupScreen({ settings, onStart }: Props) {
           onChange={setPlayers}
           accent="civil"
         />
-        <Stepper
-          label="Undercover"
-          value={s.undercover}
-          min={1}
-          max={s.players - 1}
-          onChange={setUndercover}
-          accent="undercover"
-        />
-        <Stepper
-          label="Mister White"
-          value={s.mrwhite}
-          min={0}
-          max={s.players - 1}
-          onChange={setMrwhite}
-          accent="mrwhite"
-        />
 
-        <div className="repartition">
-          <Chip label="Civils" value={civils} tone="civil" />
-          <Chip label="Undercover" value={s.undercover} tone="undercover" />
-          <Chip label="Mr White" value={s.mrwhite} tone="mrwhite" />
-        </div>
+        <button
+          className={`switch-row ${s.hiddenRoles ? "switch-row--on" : ""}`}
+          onClick={toggleHidden}
+          type="button"
+        >
+          <span className="switch-row__text">
+            <span className="switch-row__label">🕵️ Rôles cachés</span>
+            <span className="switch-row__sub">
+              Composition secrète, tirée au sort
+            </span>
+          </span>
+          <span className="switch">
+            <span className="switch__knob" />
+          </span>
+        </button>
+
+        {s.hiddenRoles ? (
+          <div className="mystery">
+            <span className="mystery__marks">?</span>
+            <p className="mystery__text">
+              Le nombre d'<b>undercover</b> et de <b>Mister White</b> reste
+              secret : il est tiré au sort à chaque partie, en gardant toujours
+              les civils majoritaires. Personne ne connaît la compo à l'avance.
+            </p>
+          </div>
+        ) : (
+          <>
+            <Stepper
+              label="Undercover"
+              value={s.undercover}
+              min={1}
+              max={s.players - 1}
+              onChange={setUndercover}
+              accent="undercover"
+            />
+            <Stepper
+              label="Mister White"
+              value={s.mrwhite}
+              min={0}
+              max={s.players - 1}
+              onChange={setMrwhite}
+              accent="mrwhite"
+            />
+
+            <div className="repartition">
+              <Chip label="Civils" value={civils} tone="civil" />
+              <Chip label="Undercover" value={s.undercover} tone="undercover" />
+              <Chip label="Mr White" value={s.mrwhite} tone="mrwhite" />
+            </div>
+          </>
+        )}
       </section>
 
       <section className="card panel themes">

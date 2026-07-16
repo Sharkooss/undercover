@@ -279,6 +279,105 @@ body {
   color: var(--mrwhite);
 }
 
+/* ---------- Interrupteur rôles cachés ---------- */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.switch-row--on {
+  border-color: var(--mrwhite);
+  background: rgba(100, 210, 255, 0.12);
+}
+
+.switch-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switch-row__label {
+  font-weight: 700;
+}
+
+.switch-row__sub {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.switch {
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.switch-row--on .switch {
+  background: linear-gradient(135deg, var(--mrwhite), #a0e4ff);
+  border-color: transparent;
+}
+
+.switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.switch-row--on .switch__knob {
+  transform: translateX(22px);
+}
+
+.mystery {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(100, 210, 255, 0.15), rgba(124, 77, 255, 0.1));
+  border: 1px dashed rgba(100, 210, 255, 0.45);
+}
+
+.mystery__marks {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  background: rgba(100, 210, 255, 0.18);
+  color: var(--mrwhite);
+}
+
+.mystery__text {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
 /* ---------- Thèmes ---------- */
 .themes {
   gap: 12px;
