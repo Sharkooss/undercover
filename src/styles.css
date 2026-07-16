@@ -279,6 +279,85 @@ body {
   color: var(--mrwhite);
 }
 
+/* ---------- Thèmes ---------- */
+.themes {
+  gap: 12px;
+}
+
+.themes__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.themes__title {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.themes__all {
+  background: none;
+  border: none;
+  color: var(--primary-2);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.themes__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.theme-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.theme-chip__emoji {
+  font-size: 1.2rem;
+  filter: grayscale(0.6);
+  opacity: 0.7;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.theme-chip__label {
+  line-height: 1.1;
+}
+
+.theme-chip--on {
+  border-color: var(--primary-2);
+  background: rgba(124, 77, 255, 0.18);
+  color: var(--text);
+}
+
+.theme-chip--on .theme-chip__emoji {
+  filter: none;
+  opacity: 1;
+}
+
+.themes__hint {
+  margin: 0;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+
 /* ---------- Distribution des cartes ---------- */
 .deal__head {
   display: flex;

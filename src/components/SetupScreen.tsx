@@ -6,6 +6,7 @@ import {
   validateSettings,
   type Settings,
 } from "../game";
+import { CATEGORIES, type CategoryId } from "../words";
 
 interface Props {
   settings: Settings;
@@ -20,14 +21,36 @@ export function SetupScreen({ settings, onStart }: Props) {
 
   const setPlayers = (players: number) => {
     const clamped = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, players));
-    // On réapplique la répartition conseillée quand on change le nb de joueurs.
-    setS({ players: clamped, ...defaultDistribution(clamped) });
+    // On réapplique la répartition conseillée quand on change le nb de joueurs,
+    // en conservant les thèmes déjà sélectionnés.
+    setS((prev) => ({
+      ...prev,
+      players: clamped,
+      ...defaultDistribution(clamped),
+    }));
   };
 
   const setUndercover = (n: number) =>
     setS((prev) => ({ ...prev, undercover: Math.max(0, n) }));
   const setMrwhite = (n: number) =>
     setS((prev) => ({ ...prev, mrwhite: Math.max(0, n) }));
+
+  const toggleCategory = (id: CategoryId) =>
+    setS((prev) => {
+      const active = prev.categories.includes(id);
+      const next = active
+        ? prev.categories.filter((c) => c !== id)
+        : [...prev.categories, id];
+      // On garde au moins un thème actif.
+      return { ...prev, categories: next.length ? next : prev.categories };
+    });
+
+  const allSelected = s.categories.length === CATEGORIES.length;
+  const toggleAll = () =>
+    setS((prev) => ({
+      ...prev,
+      categories: allSelected ? [CATEGORIES[0].id] : CATEGORIES.map((c) => c.id),
+    }));
 
   const error = validateSettings(s);
   const civils = civilsCount(s);
@@ -76,6 +99,36 @@ export function SetupScreen({ settings, onStart }: Props) {
           <Chip label="Undercover" value={s.undercover} tone="undercover" />
           <Chip label="Mr White" value={s.mrwhite} tone="mrwhite" />
         </div>
+      </section>
+
+      <section className="card panel themes">
+        <div className="themes__head">
+          <span className="themes__title">Thèmes des mots</span>
+          <button className="themes__all" onClick={toggleAll}>
+            {allSelected ? "Tout décocher" : "Tout cocher"}
+          </button>
+        </div>
+        <div className="themes__grid">
+          {CATEGORIES.map((cat) => {
+            const active = s.categories.includes(cat.id);
+            return (
+              <motion.button
+                key={cat.id}
+                className={`theme-chip ${active ? "theme-chip--on" : ""}`}
+                onClick={() => toggleCategory(cat.id)}
+                whileTap={{ scale: 0.94 }}
+              >
+                <span className="theme-chip__emoji">{cat.emoji}</span>
+                <span className="theme-chip__label">{cat.label}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+        <p className="themes__hint">
+          {allSelected
+            ? "Tous les thèmes sont mélangés."
+            : `${s.categories.length} thème(s) sélectionné(s).`}
+        </p>
       </section>
 
       {error && <p className="error">{error}</p>}

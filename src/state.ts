@@ -9,7 +9,7 @@ import {
   type Settings,
   type Winner,
 } from "./game";
-import { randomWordPair, type WordPair } from "./words";
+import { CATEGORIES, randomWordPair, type WordPair } from "./words";
 
 export type Phase =
   | "setup"
@@ -48,13 +48,14 @@ export type Action =
 const defaultSettings: Settings = {
   players: 4,
   ...defaultDistribution(4),
+  categories: CATEGORIES.map((c) => c.id),
 };
 
 export function initialState(): State {
   return {
     phase: "setup",
     settings: defaultSettings,
-    wordPair: { civil: "", undercover: "" },
+    wordPair: { civil: "", undercover: "", category: "food" },
     deck: [],
     players: [],
     order: [],
@@ -76,7 +77,7 @@ function normalize(s: string): string {
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "START": {
-      const wordPair = randomWordPair();
+      const wordPair = randomWordPair(action.settings.categories);
       const deck = buildDeck(action.settings, wordPair);
       return {
         ...initialState(),
@@ -174,7 +175,7 @@ export function reducer(state: State, action: Action): State {
 
     case "REPLAY": {
       // Rejoue avec les mêmes réglages, nouveaux mots et nouvelle donne.
-      const wordPair = randomWordPair();
+      const wordPair = randomWordPair(state.settings.categories);
       const deck = buildDeck(state.settings, wordPair);
       return {
         ...initialState(),

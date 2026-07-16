@@ -1,4 +1,5 @@
 // Types et logique pure du jeu Undercover (mode solo / pass-and-play)
+import type { CategoryId } from "./words";
 
 export type Role = "civil" | "undercover" | "mrwhite";
 
@@ -25,6 +26,8 @@ export interface Settings {
   players: number;
   undercover: number;
   mrwhite: number;
+  /** Catégories de mots retenues pour la partie (vide = toutes). */
+  categories: CategoryId[];
 }
 
 export type Winner = "civil" | "undercover" | "mrwhite" | null;
