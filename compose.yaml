@@ -1,0 +1,28 @@
+services:
+  undercover:
+    build: .
+    image: undercover:latest
+    container_name: undercover
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Pas de `ports:` : Traefik route le trafic via le réseau `web`.
+    networks:
+      - web
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.routers.undercover.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.undercover.entrypoints=websecure
+      - traefik.http.routers.undercover.tls.certresolver=letsencrypt
+      - traefik.http.services.undercover.loadbalancer.server.port=80
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  web:
+    external: true

@@ -1,0 +1,46 @@
+name: Deploy to VPS
+
+# Déploiement automatique à chaque push sur main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            set -e
+            APP_DIR="${{ secrets.VPS_APP_PATH }}"
+            APP_DIR="${APP_DIR:-/srv/docker/apps/undercover}"
+
+            # Premier déploiement : on clone si le dossier n'existe pas encore.
+            if [ ! -d "$APP_DIR/.git" ]; then
+              mkdir -p "$(dirname "$APP_DIR")"
+              git clone https://github.com/Sharkooss/undercover.git "$APP_DIR"
+            fi
+
+            cd "$APP_DIR"
+            git fetch --all
+            git reset --hard origin/main
+
+            # Le .env doit déjà exister sur le VPS (non versionné).
+            if [ ! -f .env ]; then
+              echo "ERREUR : .env manquant dans $APP_DIR. Copiez .env.example puis relancez." >&2
+              exit 1
+            fi
+
+            docker compose up -d --build
+            docker image prune -f
