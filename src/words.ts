@@ -10,7 +10,9 @@ export type CategoryId =
   | "sports"
   | "culture"
   | "tech"
-  | "fun";
+  | "fun"
+  | "adult"
+  | "dark";
 
 export interface WordPair {
   civil: string;
@@ -302,6 +304,60 @@ const GROUPS: Group[] = [
       ["Bracelet", "Bague"],
       ["Cape", "Poncho"],
       ["Moufle", "Gant"],
+    ],
+  },
+  {
+    id: "adult",
+    label: "+18",
+    emoji: "🔞",
+    pairs: [
+      ["Préservatif", "Pilule"],
+      ["Gueule de bois", "Coma éthylique"],
+      ["Tinder", "Meetic"],
+      ["Strip-tease", "Pole dance"],
+      ["Nuisette", "Guêpière"],
+      ["Coup d'un soir", "Sexfriend"],
+      ["Aphrodisiaque", "Viagra"],
+      ["Cougar", "Gigolo"],
+      ["Boîte de nuit", "Club échangiste"],
+      ["Bière pong", "Shot de vodka"],
+      ["Enterrement de vie de garçon", "Enterrement de vie de jeune fille"],
+      ["String", "Tanga"],
+      ["Escort", "Camgirl"],
+      ["Botox", "Silicone"],
+      ["Menottes", "Fouet"],
+      ["Célibataire", "Divorcé"],
+      ["Videur", "Barman"],
+      ["Love hotel", "Sauna"],
+      ["Après-midi coquin", "Nuit blanche"],
+      ["Tequila", "Absinthe"],
+    ],
+  },
+  {
+    id: "dark",
+    label: "Humour noir",
+    emoji: "🖤",
+    pairs: [
+      ["Cercueil", "Urne funéraire"],
+      ["Corbillard", "Ambulance"],
+      ["Croque-mort", "Fossoyeur"],
+      ["Guillotine", "Pendaison"],
+      ["Enterrement", "Crémation"],
+      ["Cimetière", "Morgue"],
+      ["Poison", "Corde"],
+      ["Épitaphe", "Faire-part"],
+      ["Veuve noire", "Mante religieuse"],
+      ["Autopsie", "Embaumement"],
+      ["Squelette", "Momie"],
+      ["Pierre tombale", "Couronne mortuaire"],
+      ["Faucheuse", "Diable"],
+      ["Cyanure", "Arsenic"],
+      ["Testament", "Assurance-vie"],
+      ["Camisole", "Asile"],
+      ["Naufrage", "Crash"],
+      ["Vautour", "Charognard"],
+      ["Enfer", "Purgatoire"],
+      ["Apocalypse", "Extinction"],
     ],
   },
 ];
